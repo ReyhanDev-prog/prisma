@@ -213,5 +213,12 @@ if (!registrationMigration) {
 }
 
 for (const file of [databasePath, `${databasePath}-wal`, `${databasePath}-shm`]) {
-  if (existsSync(/* turbopackIgnore: true */ file) && process.platform !== "win32") chmodSync(file, 0o600);
+  if (existsSync(/* turbopackIgnore: true */ file) && process.platform !== "win32") {
+    try {
+      chmodSync(file, 0o600);
+    } catch {
+      // Abaikan jika filesystem tidak mengizinkan chmod
+    }
+  }
 }
+
