@@ -6,7 +6,11 @@ import { DatabaseSync } from "node:sqlite";
 const defaultDatabasePath = process.env.VERCEL ? "/tmp/prisma.sqlite" : "data/prisma.sqlite";
 const databasePath = resolve(process.env.DATABASE_PATH || defaultDatabasePath);
 mkdirSync(dirname(databasePath), { recursive: true });
-if (!process.env.DATABASE_PATH && process.platform !== "win32") chmodSync(dirname(databasePath), 0o700);
+const dbDir = dirname(databasePath);
+if (!process.env.DATABASE_PATH && process.platform !== "win32" && !process.env.VERCEL && dbDir !== "/tmp") {
+  chmodSync(dbDir, 0o700);
+}
+
 
 const globalDatabase = globalThis as typeof globalThis & { prismaDatabase?: DatabaseSync };
 
